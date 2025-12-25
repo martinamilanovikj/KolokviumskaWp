@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Startup List</title>
+</head>
+<body>
+
+<div>
+    <!-- The form below should invoke the method StartupController.listAll -->
+    <form id="filter-form" th:action="@{/startups}" method="get">
+
+    <label for="name">Startup Name</label>
+        <input id="name" type="text" name="name"/>
+
+        <label for="valuation">Valuation (in millions)</label>
+        <input id="valuation" type="number" name="valuation"/>
+
+        <label for="yearFounded">Year Founded</label>
+        <input id="yearFounded" type="number" min="2000" name="yearFounded"/>
+
+        <label for="industry">Industry</label>
+        <select id="industry" name="industry">
+            <option value="">All</option>
+            <option th:each="in : ${industries}"
+                    th:value="${in.name()}"
+                    th:text="${in.name()}"
+                    th:selected="${in.name() == industry}">
+            </option>
+
+
+        </select>
+
+        <label for="founderId">Founder</label>
+        <select id="founderId" name="founderId">
+            <option value="">All</option>
+            <option th:each="fon : ${founders}"
+                    th:value="${fon.id}"
+                    th:text="${fon.name}"
+                    th:selected="${fon.id == founderId}">
+            </option>
+
+
+        </select>
+
+        <button id="filter" type="submit">Filter</button>
+    </form>
+
+    <div>
+        <!-- StartupController.showAdd -->
+        <a th:href="@{/startups/add}" class="add-item">Add new startup</a>
+
+    </div>
+
+    <table>
+        <tr>
+            <th>Startup Name</th>
+            <th>Valuation</th>
+            <th>Year Founded</th>
+            <th>Industry</th>
+            <th>Founder</th>
+            <th>Active/Deactivated</th>
+            <th>Actions</th>
+        </tr>
+        <!-- For each startup you should have one <tr> like below -->
+<!--        <tr class="item">-->
+<!--            <td>[startup.name]</td>-->
+<!--            <td>[startup.valuation]</td>-->
+<!--            <td>[startup.yearFounded]</td>-->
+<!--            <td>[startup.industry]</td>-->
+<!--            <td>[startup.founder.name]</td>-->
+<!--            <td>[startup.active] -> ACTIVE/DEACTIVATED</td>-->
+<!--            <td>-->
+        <tr th:each="startup : ${page.getContent()}" class="item">
+            <td th:text="${startup.getName()}"></td>
+            <td th:text="${startup.getValuation()}"></td>
+            <td th:text="${startup.getYearFounded()}"></td>
+            <td th:text="${startup.getIndustry()}"></td>
+            <td th:text="${startup.founder.name}"></td>
+            <td th:text="${startup.isActive()} ? 'ACTIVE' : 'INACTIVE'">[ACTIVE/INACTIVE]</td>
+
+
+
+
+            <!-- StartupController.edit -->
+                <a th:href="@{'/startups/edit/{id}' (id=${startup.getId()})}"
+                      class="edit-item">Edit</a>
+
+
+                <!-- StartupController.delete -->
+                <form th:action="@{'/startups/delete/{id}' (id=${startup.getId()})}"
+                      th:method="DELETE">
+                    <button type="submit" class="delete-item">Delete</button>
+
+
+                </form>
+
+
+            <form th:if="${startup.isActive()}"
+                  th:action="@{'/startups/close/{id}'(id=${startup.id})}"
+                  method="post">
+                <button type="submit" class="close-item">Deactivate</button>
+            </form>
+
+
+
+            </td>
+        </tr>
+    </table>
+</div>
+
+<div>
+    <ul id="nav">
+        <li><a href="/">Home</a></li>
+        <li><a href="/login">Login</a></li>
+        <li><a href="/logout">Logout</a></li>
+    </ul>
+</div>
+
+</body>
+</html>
